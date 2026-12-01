@@ -1,0 +1,18 @@
+[
+  {
+    "state": "desktop",
+    "violations": []
+  },
+  {
+    "state": "vehicle-modal",
+    "violations": []
+  },
+  {
+    "state": "privacy-modal",
+    "violations": []
+  },
+  {
+    "state": "mobile-390",
+    "violations": []
+  }
+]
