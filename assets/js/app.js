@@ -30,25 +30,18 @@ document.querySelectorAll('[data-bind]').forEach(element => {
 });
 document.querySelectorAll('[data-image]').forEach(element => {
   const value = profile[element.dataset.image];
-  if (typeof value === 'string' && /^assets\/images\/[a-z0-9._-]+$/i.test(value)) element.setAttribute(element.tagName === 'LINK' ? 'href' : 'src', value);
+  const attribute = element.tagName === 'LINK' ? 'href' : 'src';
+  if (typeof value === 'string' && /^assets\/images\/[a-z0-9._-]+$/i.test(value) && element.getAttribute(attribute) !== value) element.setAttribute(attribute, value);
 });
 document.title = `${profile.name} | OT SALES PRO`;
 for (const [token, value] of Object.entries(profile.theme)) {
   if (/^#[0-9a-f]{6}$/i.test(value)) document.documentElement.style.setProperty(`--${token}`, value);
 }
-const photo = profile.photograph;
-$('#portrait').src = `${photo.base}-800.webp`;
-$('#portrait').alt = photo.alt;
-$('.hero-portrait source').srcset = photo.sizes.map(size => `${photo.base}-${size}.webp ${size}w`).join(', ');
 for (const [name, enabled] of Object.entries(profile.modules)) {
   if (enabled) continue;
   document.querySelectorAll(`[data-module="${name}"], [data-nav="${name}"]`).forEach(element => { element.hidden = true; });
   if (name === 'smartLead') document.querySelectorAll('[data-lead-link]').forEach(element => { element.hidden = true; });
 }
-const brands = $('#brand-history');
-brands.replaceChildren(...profile.trajectory.brands.map(brand => {
-  const item = document.createElement('li'); item.textContent = brand; return item;
-}));
 $('[data-trajectory-intro]').textContent = profile.trajectory.introduction;
 $('#expertise').replaceChildren(...profile.trajectory.pillars.map(pillar => {
   const article = document.createElement('article');
