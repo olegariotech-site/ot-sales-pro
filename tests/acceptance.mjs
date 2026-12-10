@@ -22,6 +22,13 @@ try {
   await page.goto(url); await page.evaluate(() => document.fonts.ready);
   check('Seis interesses renderizados', await page.locator('[name="interest"]').count() === 6);
   check('Retrato carregado', await page.locator('#portrait').evaluate(image => image.complete && image.naturalWidth > 0));
+  check('CTA principal apresenta o produto B2B', await page.locator('.hero-actions .button').getAttribute('href') === '#ot-sales-pro');
+  check('Logo original carregado no cabeçalho', await page.locator('.brand-symbol img').evaluate(img => img.complete && img.naturalWidth === 1024));
+  check('Favicon usa a identidade pessoal', await page.locator('link[rel=icon]').getAttribute('href') === profile.brandLogo);
+  await page.locator('.vehicle-figure img').scrollIntoViewIfNeeded();
+  await page.locator('.vehicle-figure img').evaluate(img => img.decode());
+  check('Fotografia do veículo real carregada', await page.locator('.vehicle-figure img').evaluate(img => img.naturalWidth === 900 && img.naturalHeight === 600));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   check('Preparação bloqueada até escolher interesse', await page.locator('#prepare-lead').isDisabled());
   await page.screenshot({ path: 'docs/evidence/desktop-1440.png', fullPage: true });
   await page.screenshot({ path: 'docs/evidence/desktop-hero-1440.png' });
@@ -56,6 +63,8 @@ try {
   const artWait = page.waitForEvent('download'); await page.locator('#download-share').click();
   const art = await readFile(await (await artWait).path(), 'utf8');
   check('Arte baixada com assinatura e aviso demonstrativo', art.includes(profile.name) && art.includes('Sem oferta, preço ou disponibilidade'));
+  check('Arte inclui veículo real e logo local autocontidos', art.includes(profile.vehicleName) && (art.match(/data:image\/jpeg;base64,/g) || []).length === 2 && !art.includes('concept-gt.svg'));
+  check('Modal apresenta a mesma fotografia da vitrine', await page.locator('#vehicle-dialog .share-preview').getAttribute('src') === profile.vehicleImage);
   await page.keyboard.press('Escape');
   check('Escape fecha modal e devolve foco', !(await page.locator('#vehicle-dialog').evaluate(dialog => dialog.open)) && await page.locator('#open-vehicle').evaluate(element => element === document.activeElement));
   await page.locator('#open-privacy').click();

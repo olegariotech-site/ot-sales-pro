@@ -1,4 +1,4 @@
-# OT SALES PRO · V0.1
+# OT SALES PRO · V0.2 (candidata)
 
 **Seu nome. Sua marca. Sua performance.**
 
@@ -68,3 +68,8 @@ Nenhum GA4, Meta Pixel, cookies de marketing, localStorage, sessionStorage, banc
 `publicUrl` ausente bloqueia explicitamente copiar endereço; compartilhar usa somente texto. Não há domínio inventado, canonical, og:url ou QR provisório. `noindex, nofollow` é intencional nesta demonstração. A CSP usa apenas ativos locais; em hospedagem definitiva, complemente a política com cabeçalhos HTTP quando disponíveis.
 
 **Sem merge, GitHub Pages, domínio ou deploy nesta entrega.**
+
+
+## V0.2 — candidata à homologação
+
+Ver docs/DESIGN.md e docs/VALIDATION-V02.md. Não confundir relatórios históricos da V0.1 com resultados da V0.2. Não publicar nem distribuir a arte do veículo até confirmar os direitos de uso da fotografia.

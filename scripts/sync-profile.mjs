@@ -6,6 +6,12 @@ const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '
 const file = new URL('../index.html', import.meta.url);
 let html = await readFile(file, 'utf8');
 html = html.replace(/(<([a-z]+)\b[^>]*\bdata-bind="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (match, opening, tag, key, content, closing) => typeof profile[key] === 'string' ? opening + escape(profile[key]) + closing : match);
+html = html.replace(/<([a-z]+)([^>]*\bdata-image="([^"]+)"[^>]*)>/g, (match, tag, attrs, key) => {
+  const value = profile[key];
+  if (typeof value !== 'string' || !/^assets\/images\/[a-z0-9._-]+$/i.test(value)) return match;
+  const attribute = tag === 'link' ? 'href' : 'src';
+  return '<' + tag + attrs.replace(new RegExp('\\b' + attribute + '="[^"]*"'), attribute + '="' + escape(value) + '"') + '>';
+});
 html = html.replace(/<title>.*?<\/title>/, `<title>${escape(profile.name)} | OT SALES PRO</title>`);
 html = html.replace(/(<meta name="description" content=")[^"]*/, `$1${escape(`${profile.name}. ${profile.specialty}. Perfil demonstrativo do OT SALES PRO, da OLEGARIO TECH.`)}`);
 html = html.replace(/(<meta property="og:title" content=")[^"]*/, `$1${escape(profile.name)} | OT SALES PRO`);
