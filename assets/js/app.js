@@ -28,6 +28,10 @@ document.querySelectorAll('[data-bind]').forEach(element => {
   const value = profile[element.dataset.bind];
   if (typeof value === 'string') element.textContent = value;
 });
+document.querySelectorAll('[data-image]').forEach(element => {
+  const value = profile[element.dataset.image];
+  if (typeof value === 'string' && /^assets\/images\/[a-z0-9._-]+$/i.test(value)) element.setAttribute(element.tagName === 'LINK' ? 'href' : 'src', value);
+});
 document.title = `${profile.name} | OT SALES PRO`;
 for (const [token, value] of Object.entries(profile.theme)) {
   if (/^#[0-9a-f]{6}$/i.test(value)) document.documentElement.style.setProperty(`--${token}`, value);
@@ -140,18 +144,31 @@ for (const dialog of dialogs) {
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   } });
 }
+// Arte autocontida: imagens locais incorporadas ao SVG apenas quando solicitado.
+async function localJpegData(path) {
+  if (!/^assets\/images\/[a-z0-9._-]+\.jpe?g$/i.test(path)) throw new Error('invalid asset');
+  const response = await fetch(path);
+  if (!response.ok) throw new Error('asset unavailable');
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes[0] !== 255 || bytes[1] !== 216 || bytes.length > 500000) throw new Error('invalid JPEG');
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return 'data:image/jpeg;base64,' + btoa(binary);
+}
 $('#download-share').addEventListener('click', async () => {
   try {
-    const response = await fetch('assets/images/concept-gt.svg');
-    if (!response.ok) throw new Error('asset unavailable');
-    const svg = new DOMParser().parseFromString(await response.text(), 'image/svg+xml');
+    const [vehicle, brand] = await Promise.all([localJpegData(profile.vehicleImage), localJpegData(profile.brandLogo)]);
+    const svg = new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#080b10"/><image id="brand" x="444" y="20" width="192" height="192"/><text x="540" y="250" text-anchor="middle" fill="#c9a96e" font-family="Arial,sans-serif" font-size="23" letter-spacing="4">OT SMART SHARE</text><text id="model" x="540" y="324" text-anchor="middle" fill="#f5f3ef" font-family="Georgia,serif" font-size="58"/><image id="vehicle" x="0" y="360" width="1080" height="720" preserveAspectRatio="xMidYMid meet"/><path d="M64 1114H1016" stroke="#c9a96e"/><text id="share-signature" x="64" y="1180" fill="#f5f3ef" font-family="Georgia,serif" font-size="46"/><text x="64" y="1226" fill="#c9a96e" font-family="Arial,sans-serif" font-size="24">SIGNATURE AUTOMOTIVE · DEMONSTRAÇÃO</text><text x="64" y="1290" fill="#f5f3ef" font-family="Arial,sans-serif" font-size="24">Sem oferta, preço ou disponibilidade. Não representa estoque.</text></svg>', 'image/svg+xml');
+    svg.querySelector('#brand').setAttribute('href', brand);
+    svg.querySelector('#vehicle').setAttribute('href', vehicle);
+    svg.querySelector('#model').textContent = profile.vehicleName;
     svg.querySelector('#share-signature').textContent = profile.name;
     download(new XMLSerializer().serializeToString(svg), 'image/svg+xml;charset=utf-8', 'ot-smart-share-demonstracao.svg');
     track('share_profile', { module: 'smart_share', method: 'artwork', status: 'download_requested' });
     notify('Arte demonstrativa preparada para download.');
   } catch { notify('Não foi possível preparar a arte. Tente novamente.'); }
 });
-$('#share-vehicle').addEventListener('click', () => share(`${profile.name} | OT Smart Share — apresentação de um veículo conceitual, sem oferta, estoque, preço ou disponibilidade. Demonstração do OT SALES PRO.`, 'smart_share'));
+$('#share-vehicle').addEventListener('click', () => share(`${profile.name} | OT Smart Share — apresentação demonstrativa do ${profile.vehicleName}, sem oferta, estoque, preço ou disponibilidade. Demonstração do OT SALES PRO.`, 'smart_share'));
 $('#ot-whatsapp').href = `https://wa.me/${ot.whatsapp}?text=${encodeURIComponent(ot.message)}`;
 $('#ot-whatsapp').addEventListener('click', () => {
   track('click_ot_sales_pro', { module: 'b2b', destination: 'ot_whatsapp', status: 'requested' });

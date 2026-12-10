@@ -1,0 +1,63 @@
+name: OT Sales Pro - Homologacao
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ot-sales-pro-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validation:
+    name: Aceitacao, acessibilidade e performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Instalar dependencias de teste
+        run: npm ci --no-audit --no-fund
+      - name: Preparar evidencias novas
+        run: |
+          rm -rf docs/evidence
+          mkdir -p docs/evidence
+          git rev-parse HEAD > docs/evidence/validated-head.txt
+      - name: Build e sintaxe
+        run: |
+          npm run build
+          git diff --exit-code -- index.html
+          for file in assets/js/*.js scripts/*.mjs tests/*.mjs; do node --check "$file"; done
+      - name: Testes funcionais e WCAG
+        run: npm test
+      - name: Lighthouse mobile
+        run: npm run measure
+      - name: Gate de performance
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const r = JSON.parse(readFileSync('docs/evidence/lighthouse-summary.json', 'utf8'));
+          assert.ok(r.scores.performance >= 95, 'Performance abaixo de 95');
+          assert.ok(r.scores.accessibility >= 95, 'Acessibilidade abaixo de 95');
+          assert.ok(r.scores['best-practices'] >= 95, 'Boas praticas abaixo de 95');
+          assert.ok(r.metrics['largest-contentful-paint'].value <= 2500, 'LCP acima de 2,5 s');
+          assert.ok(r.metrics['cumulative-layout-shift'].value <= 0.1, 'CLS acima de 0,1');
+          JS
+      - name: Guardar evidencias da execucao
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ot-sales-pro-v02-evidence-${{ github.run_id }}
+          path: docs/evidence/
+          if-no-files-found: error
+          retention-days: 14
