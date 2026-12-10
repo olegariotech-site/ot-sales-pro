@@ -9,3 +9,7 @@ Não houve execução de navegador nesta preparação: o ambiente de execução 
 ## Homologação automatizada
 
 Workflow de revisão em `.github/workflows/validation.yml`: build determinístico, sintaxe, aceitação/WCAG, Lighthouse mobile e gate de métricas. Um único job Chromium; não publica nem altera a main. Artefatos limpos de resultados anteriores e vinculados ao HEAD validado. A aprovação exige resultado real do workflow, revisão das capturas e confirmação dos direitos da foto.
+
+## Revisão visual e autorização — 10/12/2026
+
+HEAD anterior 5eed742ed1b155a3976c14e13a47d49cd227d867, workflow 48469197675, artefato 16364548702: 58 asserts registrados, zero erros/violações automatizadas, Lighthouse mobile 100/100/100, LCP 903 ms, CLS 0. Capturas desktop e mobile inspecionadas. Desktop aprovado quanto à composição. No mobile de 390×844, o retrato aparecia apenas após os CTAs, contrariando a prioridade comercial da imagem pessoal. Ajuste CSS pontual para colocar retrato imediatamente após o nome na primeira tela; novo assert de geometria. A direção confirmou autorização de uso comercial da foto Fiat. O novo HEAD exige nova validação; resultados anteriores são históricos.

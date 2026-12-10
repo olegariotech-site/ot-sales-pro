@@ -71,3 +71,20 @@ h2{font-size:clamp(36px,8vw,46px)}
 .site-footer p{font-size:12px}
 }
 @media(max-width:480px){.interest-options{grid-template-columns:minmax(0,1fr)}.interest-option>span{min-height:72px;padding-left:42px}.hero-actions{align-items:flex-start;flex-direction:column}.hero-actions .button{width:100%}.contact-card-top{gap:8px}.site-header nav{gap:10px}.site-footer .ot-wordmark{font-size:11px;letter-spacing:0}.vehicle-copy dl{gap:12px}}
+
+/* Homologação comercial: no mobile o retrato deve fazer parte da primeira tela, não ficar após todo o texto. */
+@media(max-width:760px){
+  .hero{row-gap:16px}
+  .hero-copy{display:contents}
+  .hero-edition{order:0;margin:0}
+  .hero-copy>.specialty{order:1;margin:0}
+  .hero h1{order:2;margin:0 0 6px}
+  .hero-portrait{order:3;margin:0}
+  .hero-portrait picture{aspect-ratio:1.16}
+  .hero-statement{order:4;margin:8px 0 0}
+  .hero-bio{order:5;margin:0}
+  .hero-proof{order:6;margin:0}
+  .hero-actions{order:7;margin:8px 0 0}
+  .hero-copy>.small-note{order:8;margin:0}
+  .hero-foot{order:9;margin:8px 0 0}
+}

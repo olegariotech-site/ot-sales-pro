@@ -17,6 +17,6 @@ As duas fontes foram convertidas para WOFF2 e reduzidas ao conjunto latino neces
 | Ativo | Origem | Condição |
 | --- | --- | --- |
 | alexandre-olegario-logo.jpeg | Fornecido e autorizado por Alexandre Olegario; JPEG 1024 × 1024, 54.226 bytes | Logo pessoal, não marca OT; original sem alteração. |
-| fiat-500e-icon.jfif / fiat-500e-icon.jpg | Fotografia fornecida pela direção; JPEG 900 × 600, 57.051 bytes; ambos nomes apontam para o mesmo blob Git | Direitos da fotografia não verificados. Uso em revisão demonstrativa; **bloqueio de merge/publicação e distribuição da arte até confirmação de autorização**. Não implica vínculo Fiat, preço, estoque ou disponibilidade. |
+| fiat-500e-icon.jfif / fiat-500e-icon.jpg | Fotografia fornecida pela direção; JPEG 900 × 600, 57.051 bytes; ambos nomes apontam para o mesmo blob Git | Direção OT (Alexandre Olegario) confirmou autorização de utilização comercial em 10/12/2026, no briefing de homologação. Declaração da direção, sem verificação independente da licença. Não implica vínculo Fiat, preço, estoque ou disponibilidade. |
 
 A extensão .jpg garante identificação MIME convencional sem recompressão. A arte SVG incorpora ambos JPEGs sob demanda; nenhuma imagem externa é carregada. Favicon usa o logo JPEG completo, que deve ser homologado visualmente em tamanho pequeno.

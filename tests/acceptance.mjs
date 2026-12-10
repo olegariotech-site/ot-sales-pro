@@ -91,6 +91,11 @@ try {
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto(url); await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'docs/evidence/mobile-390.png', fullPage: true });
   await page.screenshot({ path: 'docs/evidence/mobile-hero-390.png' });
+  check('Retrato e nome visíveis na primeira tela mobile', await page.evaluate(() => {
+    const portrait = document.querySelector('.hero-portrait').getBoundingClientRect();
+    const name = document.querySelector('.hero h1').getBoundingClientRect();
+    return name.top >= 0 && portrait.top > name.bottom && portrait.top < innerHeight * .55 && portrait.bottom <= innerHeight;
+  }));
   const mobileAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   report.accessibility.push({ state: 'mobile-390', violations: mobileAxe.violations });
 
