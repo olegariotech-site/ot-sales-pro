@@ -4,6 +4,7 @@ export const profile = {
   name: 'Alexandre Olegario',
   initials: 'AO',
   brandLogo: 'assets/images/alexandre-olegario-logo.jpeg',
+  brandLogoVariants: { base: 'assets/images/alexandre-olegario-logo', widths: [128, 256, 384] },
   vehicleImage: 'assets/images/fiat-500e-icon.jpg',
   vehicleName: 'Fiat 500e Icon',
   specialty: 'Especialista em vendas e negócios automotivos',
@@ -13,6 +14,7 @@ export const profile = {
     original: 'assets/images/alexandre-olegario.png',
     alt: 'Retrato de Alexandre Olegario, com camisa preta e a mão junto ao queixo',
     sizes: [480, 800, 1254],
+    displaySizes: '(max-width: 760px) calc(100vw - 40px), (max-width: 1100px) 45vw, 520px',
     base: 'assets/images/alexandre-olegario',
   },
   theme: { background: '#080B10', surface: '#141B24', accent: '#C9A96E', text: '#F5F3EF' },
@@ -24,7 +26,7 @@ export const profile = {
   modules: { trajectory: true, smartLead: true, vehicles: true, smartCard: true, b2b: true },
   trajectory: {
     brands: ['Fiat', 'Honda', 'Renault', 'Peugeot', 'Citroën'],
-    introduction: 'Vivência em diferentes marcas, perfis de clientes e momentos do mercado. Uma visão completa da jornada de compra, da prospecção ao relacionamento depois da entrega.',
+    introduction: 'Minha trajetória em vendas e gestão automotiva vai da prospecção e negociação de novos e seminovos à gestão de carteira e ao relacionamento pós-venda.',
     pillars: [
       { title: 'Visão comercial', text: 'Veículos novos e seminovos, gestão de vendas e desenvolvimento de oportunidades.' },
       { title: 'Negociação com propósito', text: 'Escuta, clareza e atendimento consultivo para compreender cada necessidade.' },

@@ -23,8 +23,20 @@ try {
   check('Seis interesses renderizados', await page.locator('[name="interest"]').count() === 6);
   check('Retrato carregado', await page.locator('#portrait').evaluate(image => image.complete && image.naturalWidth > 0));
   check('CTA principal apresenta o produto B2B', await page.locator('.hero-actions .button').getAttribute('href') === '#ot-sales-pro');
-  check('Logo original carregado no cabeçalho', await page.locator('.brand-symbol img').evaluate(img => img.complete && img.naturalWidth === 1024));
-  check('Favicon usa a identidade pessoal', await page.locator('link[rel=icon]').getAttribute('href') === profile.brandLogo);
+  const logo = page.locator('.brand-symbol img');
+  await logo.evaluate(img => img.decode());
+  check('Cabeçalho carrega uma variante responsiva do logo', await logo.evaluate(img =>
+    img.naturalWidth > 0 && /alexandre-olegario-logo-(128|256|384)\.webp$/.test(img.currentSrc)));
+  check('Favicon usa a identidade pessoal', await page.locator('link[rel=icon]').getAttribute('href') ===
+    `${profile.brandLogoVariants.base}-${profile.brandLogoVariants.widths[0]}.webp`);
+  check('Logotipo JPEG original preservado para a arte', (await readFile(profile.brandLogo)).length === 54226);
+  check('Legenda preservada sem inscrição de canto', await page.locator('.hero-portrait figcaption').innerText() ===
+    'Confiança se constrói.\nEm cada conversa.');
+  check('Preload do retrato corresponde ao recurso prioritário', await page.evaluate(() => {
+    const portrait = document.querySelector('#portrait');
+    const preload = document.querySelector('link[data-portrait-preload]');
+    return portrait.fetchPriority === 'high' && preload.imageSrcset === portrait.srcset && preload.imageSizes === portrait.sizes;
+  }));
   await page.locator('.vehicle-figure img').scrollIntoViewIfNeeded();
   await page.locator('.vehicle-figure img').evaluate(img => img.decode());
   check('Fotografia do veículo real carregada', await page.locator('.vehicle-figure img').evaluate(img => img.naturalWidth === 900 && img.naturalHeight === 600));
@@ -85,8 +97,51 @@ try {
     await page.setViewportSize({ width, height: 900 });
     check(`Sem rolagem horizontal em ${width}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
+  const brands = page.locator('#brand-history');
+  const pause = page.getByRole('checkbox', { name: 'Pausar movimento das marcas' });
+  check('Marcas disponíveis uma vez na árvore acessível', await page.getByRole('list', { name: 'Passagens profissionais' }).count() === 1 &&
+    (await brands.locator('li').allTextContents()).join() === profile.trajectory.brands.join() &&
+    await page.locator('.brand-history[aria-hidden="true"]').count() === 1);
+  check('Aviso de ausência de vínculo atual permanece', (await page.locator('.trajectory-intro .small-note').innerText()).includes('Sem vínculo atual'));
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    check(`Ciclo contínuo das marcas em ${width}px`, await page.locator('.brand-track').evaluate(async track => {
+      const animation = track.getAnimations()[0];
+      await animation.ready;
+      const [first, copy] = track.children;
+      const duration = animation.effect.getTiming().duration;
+      const previousTime = animation.currentTime;
+      animation.currentTime = 0;
+      const start = first.firstElementChild.getBoundingClientRect().x;
+      animation.currentTime = duration - 1;
+      const end = copy.firstElementChild.getBoundingClientRect().x;
+      animation.currentTime = previousTime;
+      return Math.abs(start - end) < 0.25 && first.offsetWidth === copy.offsetWidth &&
+        first.offsetWidth >= track.parentElement.clientWidth;
+    }));
+  }
+  await pause.focus();
+  await page.keyboard.press('Space');
+  check('Teclado pausa a faixa', await pause.isChecked() && await page.locator('.brand-track').evaluate(async track => {
+    const animation = track.getAnimations()[0];
+    await animation.ready;
+    const time = animation.currentTime;
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    return animation.playState === 'paused' && animation.currentTime === time;
+  }));
+  await page.keyboard.press('Space');
+  check('Teclado retoma o movimento', !await pause.isChecked() && await page.locator('.brand-track').evaluate(async track => {
+    const animation = track.getAnimations()[0];
+    await animation.ready;
+    const time = animation.currentTime;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return animation.playState === 'running' && animation.currentTime > time;
+  }));
   await page.emulateMedia({ reducedMotion: 'reduce' });
   check('Preferência por movimento reduzido respeitada', await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior === 'auto'));
+  check('Movimento reduzido mostra uma lista estática completa', !await pause.isVisible() && await brands.isVisible() &&
+    await page.locator('.brand-track').evaluate(track => getComputedStyle(track).animationName === 'none' &&
+      track.scrollWidth <= track.parentElement.clientWidth));
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto(url); await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: 'docs/evidence/mobile-390.png', fullPage: true });
