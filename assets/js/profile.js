@@ -3,6 +3,9 @@
 export const profile = {
   name: 'Alexandre Olegario',
   initials: 'AO',
+  brandLogo: 'assets/images/alexandre-olegario-logo.jpeg',
+  vehicleImage: 'assets/images/fiat-500e-icon.jpg',
+  vehicleName: 'Fiat 500e Icon',
   specialty: 'Especialista em vendas e negócios automotivos',
   biography: 'Experiência de quem conhece o mercado. Atenção de quem entende que cada escolha tem uma história. Uma trajetória dedicada a conectar pessoas, veículos e bons negócios.',
   statement: 'Mais do que vender veículos. Construir confiança em cada negociação.',
